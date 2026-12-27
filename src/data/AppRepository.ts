@@ -1,0 +1,280 @@
+import type { AppInfo } from '../model/AppInfo';
+
+/**
+ * Default dock package priority list preserved verbatim from Android HomeScreen.kt.
+ */
+export const DEFAULT_DOCK_PACKAGES: string[] = [
+  'com.android.dialer',
+  'com.google.android.dialer',
+  'com.google.android.apps.messaging',
+  'com.android.messaging',
+  'com.android.chrome',
+  'com.google.android.camera',
+];
+
+/**
+ * Representative installed app catalog used in the web environment where native
+ * Android PackageManager APIs are unavailable.
+ */
+const CATALOG_APPS: AppInfo[] = [
+  {
+    name: 'Teléfono',
+    packageName: 'com.android.dialer',
+    iconKey: 'phone',
+    gradient: ['#4CD964', '#28B84A'],
+    category: 'Comunicación',
+    version: '14.2.0',
+    description: 'Llamadas, recientes y teclado numérico.',
+  },
+  {
+    name: 'Mensajes',
+    packageName: 'com.google.android.apps.messaging',
+    iconKey: 'messages',
+    gradient: ['#5AC8FA', '#2E8BFF'],
+    category: 'Comunicación',
+    version: '2026.11.0',
+    description: 'Conversaciones SMS, MMS y mensajería enriquecida.',
+  },
+  {
+    name: 'Chrome',
+    packageName: 'com.android.chrome',
+    iconKey: 'chrome',
+    gradient: ['#FFFFFF', '#E9ECF5'],
+    iconColor: '#3B6EF5',
+    category: 'Navegación',
+    version: '132.0.68',
+    description: 'Navegador web rápido con sincronización de pestañas.',
+  },
+  {
+    name: 'Cámara',
+    packageName: 'com.google.android.camera',
+    iconKey: 'camera',
+    gradient: ['#D6D8E4', '#9FA3B8'],
+    iconColor: '#29283D',
+    category: 'Fotografía',
+    version: '9.8.10',
+    description: 'Captura de fotos, modo retrato y video en alta resolución.',
+  },
+  {
+    name: 'Fotos',
+    packageName: 'com.google.android.apps.photos',
+    iconKey: 'photos',
+    gradient: ['#FFF5F0', '#F5E8FA'],
+    iconColor: '#7779E8',
+    category: 'Fotografía',
+    version: '7.14.2',
+    description: 'Galería inteligente, álbumes y recuerdos.',
+  },
+  {
+    name: 'Calendario',
+    packageName: 'com.google.android.calendar',
+    iconKey: 'calendar',
+    gradient: ['#FFFFFF', '#F0EFF9'],
+    iconColor: '#E04F5F',
+    category: 'Productividad',
+    version: '2026.44.0',
+    description: 'Agenda diaria, eventos y recordatorios de citas.',
+  },
+  {
+    name: 'Reloj',
+    packageName: 'com.google.android.deskclock',
+    iconKey: 'clock',
+    gradient: ['#29283D', '#181826'],
+    iconColor: '#FFFFFF',
+    category: 'Utilidades',
+    version: '7.11.0',
+    description: 'Alarmas, temporizador, cronómetro y reloj mundial.',
+  },
+  {
+    name: 'Notas',
+    packageName: 'com.google.android.keep',
+    iconKey: 'notes',
+    gradient: ['#FFE380', '#F5B942'],
+    iconColor: '#4A3800',
+    category: 'Productividad',
+    version: '5.25.4',
+    description: 'Apuntes rápidos, listas y bocetos.',
+  },
+  {
+    name: 'Clima',
+    packageName: 'com.aios.weather',
+    iconKey: 'weather',
+    gradient: ['#66B2FF', '#3E7CE8'],
+    category: 'Información',
+    version: '3.4.1',
+    description: 'Pronóstico por hora, índice UV y alertas locales.',
+  },
+  {
+    name: 'Mapas',
+    packageName: 'com.google.android.apps.maps',
+    iconKey: 'maps',
+    gradient: ['#7CE0B0', '#48B5D9'],
+    category: 'Navegación',
+    version: '11.150.0',
+    description: 'Rutas, tráfico en vivo y lugares cercanos.',
+  },
+  {
+    name: 'Música',
+    packageName: 'com.aios.music',
+    iconKey: 'music',
+    gradient: ['#FF6B8A', '#F03E63'],
+    category: 'Multimedia',
+    version: '4.1.0',
+    description: 'Biblioteca musical, listas de reproducción y letras.',
+  },
+  {
+    name: 'Ajustes',
+    packageName: 'com.android.settings',
+    iconKey: 'settings',
+    gradient: ['#9EA2B6', '#72768B'],
+    category: 'Sistema',
+    version: '15.0.0',
+    description: 'Preferencias del dispositivo, redes y privacidad.',
+  },
+  {
+    name: 'Correo',
+    packageName: 'com.google.android.gm',
+    iconKey: 'mail',
+    gradient: ['#5B9DF9', '#3B6EE8'],
+    category: 'Comunicación',
+    version: '2026.10.2',
+    description: 'Bandeja de entrada unificada para todas tus cuentas.',
+  },
+  {
+    name: 'Archivos',
+    packageName: 'com.google.android.documentsui',
+    iconKey: 'files',
+    gradient: ['#7BA6FF', '#5878EC'],
+    category: 'Utilidades',
+    version: '15.1.0',
+    description: 'Explora documentos, descargas y carpetas en la nube.',
+  },
+  {
+    name: 'Calculadora',
+    packageName: 'com.google.android.calculator',
+    iconKey: 'calculator',
+    gradient: ['#3A3B52', '#232436'],
+    iconColor: '#FFA74F',
+    category: 'Utilidades',
+    version: '8.7.0',
+    description: 'Operaciones básicas y funciones científicas.',
+  },
+  {
+    name: 'Contactos',
+    packageName: 'com.google.android.contacts',
+    iconKey: 'contacts',
+    gradient: ['#B6B3E8', '#8380D6'],
+    category: 'Comunicación',
+    version: '4.45.0',
+    description: 'Libreta de direcciones y tarjetas de contacto.',
+  },
+  {
+    name: 'Tienda',
+    packageName: 'com.android.vending',
+    iconKey: 'store',
+    gradient: ['#6FC5FF', '#7779E8'],
+    category: 'Sistema',
+    version: '43.8.1',
+    description: 'Descubre e instala aplicaciones y actualizaciones.',
+  },
+  {
+    name: 'Grabadora',
+    packageName: 'com.aios.recorder',
+    iconKey: 'recorder',
+    gradient: ['#FF7B7B', '#DE4353'],
+    category: 'Utilidades',
+    version: '2.8.0',
+    description: 'Notas de voz y grabación de audio nítida.',
+  },
+  {
+    name: 'Recordatorios',
+    packageName: 'com.aios.reminders',
+    iconKey: 'reminders',
+    gradient: ['#FFFFFF', '#EBEAF7'],
+    iconColor: '#7779E8',
+    category: 'Productividad',
+    version: '1.9.3',
+    description: 'Tareas pendientes organizadas por fecha y prioridad.',
+  },
+  {
+    name: 'Brújula',
+    packageName: 'com.aios.compass',
+    iconKey: 'compass',
+    gradient: ['#2D2E44', '#1A1A2B'],
+    iconColor: '#FF6B6B',
+    category: 'Navegación',
+    version: '1.4.0',
+    description: 'Orientación cardinal, coordenadas y nivel.',
+  },
+  {
+    name: 'Traducir',
+    packageName: 'com.google.android.apps.translate',
+    iconKey: 'translate',
+    gradient: ['#898BF2', '#6466DB'],
+    category: 'Productividad',
+    version: '8.22.0',
+    description: 'Traducción instantánea de texto y conversaciones.',
+  },
+  {
+    name: 'Salud',
+    packageName: 'com.aios.health',
+    iconKey: 'health',
+    gradient: ['#FFFFFF', '#FCEFF3'],
+    iconColor: '#F04E6E',
+    category: 'Bienestar',
+    version: '3.2.0',
+    description: 'Seguimiento de actividad diaria, sueño y bienestar.',
+  },
+  {
+    name: 'Cartera',
+    packageName: 'com.google.android.apps.walletnfcrel',
+    iconKey: 'wallet',
+    gradient: ['#34354F', '#1F2033'],
+    iconColor: '#A5A4FF',
+    category: 'Finanzas',
+    version: '24.48.0',
+    description: 'Tarjetas, pases y boletos digitales.',
+  },
+  {
+    name: 'Podcasts',
+    packageName: 'com.aios.podcasts',
+    iconKey: 'podcasts',
+    gradient: ['#B07DF2', '#7E4BD4'],
+    category: 'Multimedia',
+    version: '2.5.1',
+    description: 'Episodios, suscripciones y reproducción sin conexión.',
+  },
+  {
+    name: 'Libros',
+    packageName: 'com.aios.books',
+    iconKey: 'books',
+    gradient: ['#FFAD66', '#EE7B36'],
+    category: 'Multimedia',
+    version: '3.1.4',
+    description: 'Lectura digital y audiolibros sincronizados.',
+  },
+  {
+    name: 'Atajos',
+    packageName: 'com.aios.shortcuts',
+    iconKey: 'shortcuts',
+    gradient: ['#6A82F5', '#9A6CEB'],
+    category: 'Productividad',
+    version: '1.6.0',
+    description: 'Automatizaciones rápidas de un solo toque.',
+  },
+];
+
+export class AppRepository {
+  getInstalledApps(): AppInfo[] {
+    const seen = new Set<string>();
+    return CATALOG_APPS.filter((app) => {
+      if (seen.has(app.packageName)) return false;
+      seen.add(app.packageName);
+      return true;
+    }).sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase(), 'es'));
+  }
+
+  getAppByPackage(packageName: string): AppInfo | undefined {
+    return CATALOG_APPS.find((app) => app.packageName === packageName);
+  }
+}
