@@ -1,18 +1,27 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --color-aios-primary: #7779E8;
   --color-aios-secondary: #9A8DEB;
-  --color-aios-calendar-accent: #7779C9;
-  --color-aios-bg: #F2F1F8;
-  --color-aios-ink: #29283D;
-  --color-aios-on-surface: #242438;
-  --color-aios-focus-border: #9993DF;
+  --color-aios-accent: #7779C9;
 }
 
 :root {
   color-scheme: light;
+  --aios-ink: #1f2033;
+  --aios-ink-muted: rgba(31, 32, 51, 0.62);
+  --aios-surface-solid: rgba(248, 248, 253, 0.94);
+  --aios-border-subtle: rgba(31, 32, 51, 0.1);
+}
+
+.dark {
+  color-scheme: dark;
+  --aios-ink: #f4f4ff;
+  --aios-ink-muted: rgba(244, 244, 255, 0.65);
+  --aios-surface-solid: rgba(23, 25, 38, 0.92);
+  --aios-border-subtle: rgba(255, 255, 255, 0.14);
 }
 
 html,
@@ -22,87 +31,102 @@ body,
   margin: 0;
   padding: 0;
   font-family: var(--font-sans);
-  background-color: #F2F1F8;
-  color: #29283D;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
-  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-.aios-wallpaper {
-  background: linear-gradient(
-    180deg,
-    #E8E7FA 0%,
-    #DCDCF5 34%,
-    #F4EAF7 68%,
-    #E7EDF9 100%
-  );
-}
-
-.aios-library-bg {
-  background: linear-gradient(
-    180deg,
-    #F5F3FC 0%,
-    #E8E7F7 50%,
-    #F1EAF5 100%
-  );
-}
-
-.aios-dock-surface {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.45) 0%,
-    rgba(255, 255, 255, 0.12) 55%,
-    rgba(216, 213, 242, 0.22) 100%
-  );
-  background-color: rgba(255, 255, 255, 0.27);
-  backdrop-filter: blur(22px) saturate(145%);
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
-  box-shadow:
-    0 18px 40px -12px rgba(41, 40, 61, 0.16),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.58),
-    inset 0 -1px 0 0 rgba(255, 255, 255, 0.24);
-}
-
-.aios-widget-surface {
-  background-color: rgba(255, 255, 255, 0.37);
-  backdrop-filter: blur(18px) saturate(135%);
-  -webkit-backdrop-filter: blur(18px) saturate(135%);
-  box-shadow:
-    0 8px 24px -10px rgba(41, 40, 61, 0.08),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.55);
-}
-
-.aios-search-input {
-  background-color: rgba(255, 255, 255, 0.63);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1.5px solid transparent;
-  transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.aios-search-input:focus {
-  background-color: rgba(255, 255, 255, 0.88);
-  border-color: #9993DF;
+/* Custom sleek range sliders for Optical Glass Studio */
+input[type="range"].aios-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(119, 121, 232, 0.22);
   outline: none;
-  box-shadow: 0 6px 20px -10px rgba(119, 121, 232, 0.28);
+  cursor: pointer;
 }
 
-.aios-icon-label-shadow {
-  text-shadow: 0 1px 3px rgba(41, 40, 61, 0.28);
+.dark input[type="range"].aios-slider {
+  background: rgba(165, 164, 255, 0.25);
+}
+
+input[type="range"].aios-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid #7779e8;
+  box-shadow: 0 3px 10px rgba(31, 32, 51, 0.22);
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type="range"].aios-slider::-webkit-slider-thumb:active {
+  transform: scale(1.12);
+}
+
+input[type="range"].aios-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid #7779e8;
+  box-shadow: 0 3px 10px rgba(31, 32, 51, 0.22);
+}
+
+input[type="range"].aios-hue-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 16px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    #ff3b30 0%,
+    #ff9500 17%,
+    #ffcc00 33%,
+    #34c759 50%,
+    #007aff 67%,
+    #5856d6 83%,
+    #ff2d55 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].aios-hue-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: transparent;
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+input[type="range"].aios-hue-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: transparent;
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
 .aios-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(119, 121, 201, 0.25) transparent;
+  scrollbar-color: rgba(119, 121, 201, 0.28) transparent;
 }
 
 .aios-scroll::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
 }
 
 .aios-scroll::-webkit-scrollbar-track {
@@ -110,28 +134,71 @@ body,
 }
 
 .aios-scroll::-webkit-scrollbar-thumb {
-  background-color: rgba(119, 121, 201, 0.25);
+  background-color: rgba(119, 121, 201, 0.28);
   border-radius: 9999px;
 }
 
+.dark .aios-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Keyframes */
 @keyframes aios-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes aios-scale-in {
-  from {
-    opacity: 0;
-    transform: scale(0.95) translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
+  from { opacity: 0; transform: scale(0.95) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes aios-slide-up {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes aios-jiggle {
+  0%, 100% { transform: rotate(-1.1deg) translateY(0px); }
+  50% { transform: rotate(1.1deg) translateY(-1px); }
+}
+
+@keyframes aios-jiggle-alt {
+  0%, 100% { transform: rotate(1deg) translateY(-0.5px); }
+  50% { transform: rotate(-1.2deg) translateY(0.5px); }
+}
+
+/* Icon Removal Effects */
+@keyframes aios-remove-fade-shrink {
+  to { opacity: 0; transform: scale(0.25); }
+}
+@keyframes aios-remove-disintegrate {
+  0% { opacity: 1; transform: scale(1); filter: blur(0px); }
+  100% { opacity: 0; transform: scale(1.22) rotate(4deg); filter: blur(10px); }
+}
+@keyframes aios-remove-explode {
+  0% { opacity: 1; transform: scale(1); }
+  45% { opacity: 0.7; transform: scale(1.38); }
+  100% { opacity: 0; transform: scale(1.9); filter: blur(6px); }
+}
+@keyframes aios-remove-implode {
+  0% { opacity: 1; transform: scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: scale(0.05) rotate(-90deg); }
+}
+@keyframes aios-remove-spiral {
+  0% { opacity: 1; transform: scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: scale(0.1) rotate(360deg); }
+}
+@keyframes aios-remove-fade {
+  to { opacity: 0; }
+}
+@keyframes aios-remove-waterfall {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(90px) scale(0.7); }
+}
+@keyframes aios-remove-collapse {
+  0% { opacity: 1; transform: scaleY(1) scaleX(1); }
+  100% { opacity: 0; transform: scaleY(0.02) scaleX(1.3); }
 }
 
 .animate-aios-fade {
@@ -139,13 +206,42 @@ body,
 }
 
 .animate-aios-scale {
-  animation: aios-scale-in 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: aios-scale-in 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-aios-slide-up {
+  animation: aios-slide-up 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-aios-jiggle {
+  animation: aios-jiggle 280ms ease-in-out infinite;
+}
+
+.animate-aios-jiggle-alt {
+  animation: aios-jiggle-alt 310ms ease-in-out infinite;
+}
+
+.remove-fade-shrink { animation: aios-remove-fade-shrink 340ms ease-in forwards; }
+.remove-disintegrate { animation: aios-remove-disintegrate 380ms ease-out forwards; }
+.remove-explode { animation: aios-remove-explode 360ms ease-out forwards; }
+.remove-implode { animation: aios-remove-implode 360ms ease-in forwards; }
+.remove-spiral { animation: aios-remove-spiral 420ms ease-in forwards; }
+.remove-fade { animation: aios-remove-fade 300ms ease-out forwards; }
+.remove-waterfall { animation: aios-remove-waterfall 380ms ease-in forwards; }
+.remove-collapse { animation: aios-remove-collapse 340ms ease-in forwards; }
+
+/* Page perspective helper */
+.aios-perspective {
+  perspective: 1400px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-aios-fade,
-  .animate-aios-scale {
-    animation: none;
+  .animate-aios-scale,
+  .animate-aios-slide-up,
+  .animate-aios-jiggle,
+  .animate-aios-jiggle-alt {
+    animation: none !important;
   }
   * {
     transition-duration: 0.01ms !important;

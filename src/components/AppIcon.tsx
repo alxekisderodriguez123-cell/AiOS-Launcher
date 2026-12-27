@@ -26,18 +26,32 @@ import {
   Podcast,
   BookOpen,
   Layers,
+  Minus,
 } from 'lucide-react';
-import type { AppIconKey, AppInfo } from '../model/AppInfo';
+import type { AppIconKey, AppInfo, IconRemovalEffect, IconStyle } from '../model/types';
 
 interface AppIconProps {
   app: AppInfo;
   onClick: () => void;
   onLongClick?: () => void;
   showLabel?: boolean;
-  size?: 'home' | 'dock' | 'library' | 'preview';
+  size?: 'home' | 'dock' | 'library' | 'preview' | 'mini';
+  scale?: number;
+  iconStyle?: IconStyle;
+  tintHue?: number;
+  tintSaturation?: number;
   labelColorClass?: string;
   isHidden?: boolean;
+  isEditing?: boolean;
+  jiggleAlt?: boolean;
+  onRemove?: () => void;
+  isRemoving?: boolean;
+  removalEffect?: IconRemovalEffect;
   className?: string;
+  draggable?: boolean;
+  onDragStart?: (e: React.DragEvent) => void;
+  onDragOver?: (e: React.DragEvent) => void;
+  onDrop?: (e: React.DragEvent) => void;
 }
 
 const ICON_MAP: Record<AppIconKey, React.ComponentType<{ className?: string; strokeWidth?: number }>> = {
@@ -69,34 +83,78 @@ const ICON_MAP: Record<AppIconKey, React.ComponentType<{ className?: string; str
   shortcuts: Layers,
 };
 
-const SIZE_CLASSES: Record<NonNullable<AppIconProps['size']>, string> = {
-  home: 'w-[57px] h-[57px]',
-  dock: 'w-[51px] h-[51px]',
-  library: 'w-[53px] h-[53px]',
-  preview: 'w-[68px] h-[68px]',
-};
-
-const GLYPH_SIZE_CLASSES: Record<NonNullable<AppIconProps['size']>, string> = {
-  home: 'w-7 h-7',
-  dock: 'w-6 h-6',
-  library: 'w-[26px] h-[26px]',
-  preview: 'w-8 h-8',
+const BASE_PX: Record<NonNullable<AppIconProps['size']>, number> = {
+  home: 56,
+  dock: 50,
+  library: 52,
+  preview: 66,
+  mini: 20,
 };
 
 export const AppIconGraphic: React.FC<{
   app: AppInfo;
   size?: NonNullable<AppIconProps['size']>;
-}> = ({ app, size = 'home' }) => {
+  scale?: number;
+  iconStyle?: IconStyle;
+  tintHue?: number;
+  tintSaturation?: number;
+}> = ({
+  app,
+  size = 'home',
+  scale = 1,
+  iconStyle = 'default',
+  tintHue = 238,
+  tintSaturation = 68,
+}) => {
   const IconComponent = ICON_MAP[app.iconKey];
   const uniqueId = useId().replace(/:/g, '');
   const gradientId = `aios-grad-${app.iconKey}-${uniqueId}`;
-  const isDarkGlyph =
-    app.iconColor !== undefined &&
-    ['#29283D', '#4A3800'].includes(app.iconColor.toUpperCase());
+  const px = Math.round(BASE_PX[size] * (size === 'mini' ? 1 : scale));
+  const glyphPx = Math.max(11, Math.round(px * 0.48));
+  const radiusPx = Math.round(px * 0.27);
+
+  let stopA = app.gradient[0];
+  let stopB = app.gradient[1];
+  let glyphColor = app.iconColor ?? '#FFFFFF';
+  let strokeColor = 'rgba(255,255,255,0.32)';
+  let showBubbleRim = false;
+
+  if (iconStyle === 'dark') {
+    stopA = '#27293B';
+    stopB = '#141522';
+    glyphColor = app.iconColor && app.iconColor !== '#29283D' ? app.iconColor : app.gradient[0];
+    if (glyphColor.toUpperCase() === '#FFFFFF' || glyphColor.toUpperCase() === '#FFF5F0') {
+      glyphColor = '#A5A4FF';
+    }
+    strokeColor = 'rgba(255,255,255,0.12)';
+  } else if (iconStyle === 'clear') {
+    stopA = 'rgba(255,255,255,0.34)';
+    stopB = 'rgba(210,214,238,0.18)';
+    glyphColor = '#FFFFFF';
+    strokeColor = 'rgba(255,255,255,0.62)';
+  } else if (iconStyle === 'bubble') {
+    showBubbleRim = true;
+    strokeColor = 'rgba(255,255,255,0.72)';
+  } else if (iconStyle === 'tinted') {
+    stopA = `hsl(${tintHue}, ${Math.round(tintSaturation * 0.35)}%, 26%)`;
+    stopB = `hsl(${tintHue}, ${Math.round(tintSaturation * 0.42)}%, 14%)`;
+    glyphColor = `hsl(${tintHue}, ${Math.max(40, tintSaturation)}%, 80%)`;
+    strokeColor = `hsla(${tintHue}, ${tintSaturation}%, 75%, 0.42)`;
+  }
 
   return (
     <div
-      className={`relative ${SIZE_CLASSES[size]} flex items-center justify-center rounded-[16px] overflow-hidden shrink-0`}
+      className="relative flex items-center justify-center overflow-hidden shrink-0"
+      style={{
+        width: `${px}px`,
+        height: `${px}px`,
+        borderRadius: `${radiusPx}px`,
+        backdropFilter: iconStyle === 'clear' ? 'blur(12px) saturate(140%)' : undefined,
+        WebkitBackdropFilter: iconStyle === 'clear' ? 'blur(12px) saturate(140%)' : undefined,
+        boxShadow: showBubbleRim
+          ? '0 8px 16px -6px rgba(31,32,51,0.28), inset 0 2px 3px rgba(255,255,255,0.85), inset 0 -3px 6px rgba(0,0,0,0.22)'
+          : '0 6px 14px -6px rgba(31,32,51,0.22)',
+      }}
     >
       <svg
         viewBox="0 0 100 100"
@@ -105,74 +163,42 @@ export const AppIconGraphic: React.FC<{
       >
         <defs>
           <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor={app.gradient[0]} />
-            <stop offset="100%" stopColor={app.gradient[1]} />
+            <stop offset="0%" stopColor={stopA} />
+            <stop offset="100%" stopColor={stopB} />
           </linearGradient>
           <linearGradient id={`${gradientId}-sheen`} x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="rgba(255,255,255,0.34)" />
-            <stop offset="48%" stopColor="rgba(255,255,255,0.04)" />
-            <stop offset="100%" stopColor="rgba(0,0,0,0.08)" />
+            <stop offset="0%" stopColor={showBubbleRim ? 'rgba(255,255,255,0.58)' : 'rgba(255,255,255,0.34)'} />
+            <stop offset="46%" stopColor="rgba(255,255,255,0.04)" />
+            <stop offset="100%" stopColor="rgba(0,0,0,0.1)" />
           </linearGradient>
         </defs>
-        <rect
-          x="0"
-          y="0"
-          width="100"
-          height="100"
-          rx="23"
-          ry="23"
-          fill={`url(#${gradientId})`}
-        />
-        <rect
-          x="0"
-          y="0"
-          width="100"
-          height="100"
-          rx="23"
-          ry="23"
-          fill={`url(#${gradientId}-sheen)`}
-        />
+        <rect x="0" y="0" width="100" height="100" rx="24" ry="24" fill={`url(#${gradientId})`} />
+        <rect x="0" y="0" width="100" height="100" rx="24" ry="24" fill={`url(#${gradientId}-sheen)`} />
+        {showBubbleRim && (
+          <ellipse cx="50" cy="18" rx="34" ry="12" fill="rgba(255,255,255,0.34)" />
+        )}
         <rect
           x="1.5"
           y="1.5"
           width="97"
           height="97"
-          rx="21.5"
-          ry="21.5"
+          rx="22.5"
+          ry="22.5"
           fill="none"
-          stroke={isDarkGlyph ? 'rgba(41,40,61,0.1)' : 'rgba(255,255,255,0.28)'}
-          strokeWidth="2"
+          stroke={strokeColor}
+          strokeWidth={showBubbleRim ? 3.5 : 2}
         />
       </svg>
+
       <span
         className="relative z-10 flex items-center justify-center"
+        style={{ color: glyphColor }}
         aria-hidden="true"
       >
         <IconComponent
-          className={`${GLYPH_SIZE_CLASSES[size]} ${
-            app.iconColor
-              ? app.iconColor === '#3B6EF5'
-                ? 'text-[#3B6EF5]'
-                : app.iconColor === '#29283D'
-                  ? 'text-[#29283D]'
-                  : app.iconColor === '#7779E8'
-                    ? 'text-[#7779E8]'
-                    : app.iconColor === '#E04F5F'
-                      ? 'text-[#E04F5F]'
-                      : app.iconColor === '#4A3800'
-                        ? 'text-[#4A3800]'
-                        : app.iconColor === '#FFA74F'
-                          ? 'text-[#FFA74F]'
-                          : app.iconColor === '#FF6B6B'
-                            ? 'text-[#FF6B6B]'
-                            : app.iconColor === '#F04E6E'
-                              ? 'text-[#F04E6E]'
-                              : app.iconColor === '#A5A4FF'
-                                ? 'text-[#A5A4FF]'
-                                : 'text-white'
-              : 'text-white'
-          }`}
-          strokeWidth={1.85}
+          className="shrink-0"
+          strokeWidth={size === 'mini' ? 2.2 : 1.85}
+          {...({ width: glyphPx, height: glyphPx } as object)}
         />
       </span>
     </div>
@@ -185,9 +211,22 @@ export const AppIcon: React.FC<AppIconProps> = ({
   onLongClick,
   showLabel = true,
   size = 'home',
-  labelColorClass = 'text-[#29283D]',
+  scale = 1,
+  iconStyle = 'default',
+  tintHue = 238,
+  tintSaturation = 68,
+  labelColorClass = 'text-[#1F2033] dark:text-[#F4F4FF]',
   isHidden = false,
+  isEditing = false,
+  jiggleAlt = false,
+  onRemove,
+  isRemoving = false,
+  removalEffect = 'fade-shrink',
   className = '',
+  draggable = false,
+  onDragStart,
+  onDragOver,
+  onDrop,
 }) => {
   const timerRef = useRef<number | null>(null);
   const longPressedRef = useRef(false);
@@ -200,17 +239,13 @@ export const AppIcon: React.FC<AppIconProps> = ({
   }, []);
 
   const handlePointerDown = useCallback(() => {
-    if (!onLongClick) return;
+    if (!onLongClick || isEditing) return;
     longPressedRef.current = false;
     timerRef.current = window.setTimeout(() => {
       longPressedRef.current = true;
       onLongClick();
-    }, 480);
-  }, [onLongClick]);
-
-  const handlePointerUpOrLeave = useCallback(() => {
-    clearTimer();
-  }, [clearTimer]);
+    }, 460);
+  }, [onLongClick, isEditing]);
 
   const handleClick = useCallback(() => {
     if (longPressedRef.current) {
@@ -224,6 +259,7 @@ export const AppIcon: React.FC<AppIconProps> = ({
     (e: React.MouseEvent) => {
       if (!onLongClick) return;
       e.preventDefault();
+      e.stopPropagation();
       clearTimer();
       onLongClick();
     },
@@ -231,30 +267,61 @@ export const AppIcon: React.FC<AppIconProps> = ({
   );
 
   return (
-    <button
-      type="button"
-      onClick={handleClick}
-      onContextMenu={handleContextMenu}
-      onPointerDown={handlePointerDown}
-      onPointerUp={handlePointerUpOrLeave}
-      onPointerLeave={handlePointerUpOrLeave}
-      onPointerCancel={handlePointerUpOrLeave}
-      title={`${app.name}${onLongClick ? ' (mantén pulsado o clic derecho para opciones)' : ''}`}
-      className={`group flex flex-col items-center justify-start gap-1.5 w-full min-h-[44px] py-0.5 rounded-2xl cursor-pointer transition-transform duration-150 ease-out active:scale-92 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7779E8] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${
-        isHidden ? 'opacity-55' : 'opacity-100'
-      } ${className}`}
+    <div
+      className={`relative flex flex-col items-center justify-start ${
+        isRemoving ? `remove-${removalEffect}` : ''
+      } ${isEditing ? (jiggleAlt ? 'animate-aios-jiggle-alt' : 'animate-aios-jiggle') : ''} ${className}`}
+      draggable={draggable}
+      onDragStart={onDragStart}
+      onDragOver={onDragOver}
+      onDrop={onDrop}
     >
-      <div className="transition-transform duration-150 ease-out group-hover:scale-[1.04] drop-shadow-[0_6px_12px_rgba(41,40,61,0.16)]">
-        <AppIconGraphic app={app} size={size} />
-      </div>
-
-      {showLabel && (
-        <span
-          className={`text-[11px] leading-[13px] font-medium text-center line-clamp-2 max-w-[76px] break-words ${labelColorClass}`}
+      {isEditing && onRemove && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onRemove();
+          }}
+          aria-label={`Quitar ${app.name}`}
+          className="absolute -top-1.5 left-1/2 -translate-x-10 z-20 w-6 h-6 rounded-full bg-white/92 dark:bg-[#23263A]/92 text-[#1F2033] dark:text-white border border-black/10 dark:border-white/20 shadow-md flex items-center justify-center hover:scale-110 active:scale-95 transition-transform cursor-pointer"
         >
-          {app.name}
-        </span>
+          <Minus className="w-3.5 h-3.5" strokeWidth={2.5} />
+        </button>
       )}
-    </button>
+
+      <button
+        type="button"
+        onClick={handleClick}
+        onContextMenu={handleContextMenu}
+        onPointerDown={handlePointerDown}
+        onPointerUp={clearTimer}
+        onPointerLeave={clearTimer}
+        onPointerCancel={clearTimer}
+        title={app.name}
+        className={`group flex flex-col items-center justify-start gap-1.5 w-full min-h-[44px] py-0.5 rounded-2xl cursor-pointer transition-transform duration-150 ease-out active:scale-92 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7779E8] ${
+          isHidden ? 'opacity-50' : 'opacity-100'
+        }`}
+      >
+        <div className="transition-transform duration-150 ease-out group-hover:scale-[1.05]">
+          <AppIconGraphic
+            app={app}
+            size={size}
+            scale={scale}
+            iconStyle={iconStyle}
+            tintHue={tintHue}
+            tintSaturation={tintSaturation}
+          />
+        </div>
+
+        {showLabel && (
+          <span
+            className={`text-[11px] leading-[13px] font-medium text-center line-clamp-2 max-w-[76px] break-words ${labelColorClass}`}
+          >
+            {app.name}
+          </span>
+        )}
+      </button>
+    </div>
   );
 };
